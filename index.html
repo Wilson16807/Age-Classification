@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Age Detector - AI Project</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b1120;
+            --card-bg: #1e293b;
+            --accent-gradient: linear-gradient(90deg, #60a5fa, #34d399);
+            --button-gradient: linear-gradient(180deg, #10b981, #059669);
+            --text-gray: #94a3b8;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 0;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .header p {
+            color: var(--text-gray);
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+
+        /* Card Container */
+        .card {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 2px dashed #475569;
+            border-radius: 16px;
+            padding: 40px 20px;
+            margin-bottom: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .upload-area:hover {
+            border-color: #60a5fa;
+            background-color: rgba(96, 165, 250, 0.05);
+        }
+
+        #image-preview {
+            max-width: 100%;
+            border-radius: 12px;
+            display: none;
+            margin-bottom: 10px;
+        }
+
+        .upload-icon {
+            font-size: 40px;
+            background: #334155;
+            width: 60px;
+            height: 60px;
+            line-height: 60px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .upload-text {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .upload-subtext {
+            font-size: 0.9rem;
+            color: var(--text-gray);
+        }
+
+        /* Button */
+        .btn-detect {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            background: var(--button-gradient);
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .btn-detect:hover {
+            transform: scale(1.02);
+            opacity: 0.9;
+        }
+
+        /* Prediction Result */
+        #result-label {
+            margin-top: 20px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #34d399;
+        }
+
+        /* Footer Info */
+        .footer-pill {
+            margin-top: 40px;
+            background-color: rgba(30, 41, 59, 0.5);
+            padding: 8px 24px;
+            border-radius: 50px;
+            border: 1px solid #334155;
+            color: var(--text-gray);
+            font-size: 0.85rem;
+        }
+
+        .dataset-info {
+            margin-top: 15px;
+            font-size: 0.7rem;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Hidden Input */
+        #file-input { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Age Detector</h1>
+        <p>Instant age estimation powered by Deep Learning.</p>
+    </div>
+
+    <div class="card">
+        <div class="upload-area" onclick="document.getElementById('file-input').click()">
+            <img id="image-preview" src="#" alt="Preview">
+            <div id="upload-prompt">
+                <div class="upload-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #94a3b8;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                </div>
+                <div class="upload-text">Upload Face</div>
+                <div class="upload-subtext">Tap to select or drag photo here</div>
+            </div>
+        </div>
+        
+        <input type="file" id="file-input" accept="image/*" onchange="previewImage(event)">
+        
+        <button class="btn-detect" onclick="predict()">Start Detection</button>
+
+        <div id="result-label"></div>
+    </div>
+
+    <div class="footer-pill">
+        Privacy Secured: No images are saved
+    </div>
+    <div class="dataset-info">
+        Powered by UTKFace Dataset & TensorFlow
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+
+    <script>
+        // 1. GANTI LINK INI dengan link model dari Teachable Machine kamu
+        const URL = "https://teachablemachine.withgoogle.com/models/p2rZUMXgv/";
+
+        let model, maxPredictions;
+
+        // Load Model saat halaman dibuka
+        async function loadModel() {
+            const modelURL = URL + "model.json";
+            const metadataURL = URL + "metadata.json";
+            model = await tmImage.load(modelURL, metadataURL);
+            maxPredictions = model.getTotalClasses();
+            console.log("Model Loaded!");
+        }
+        loadModel();
+
+        // Fungsi Preview Gambar
+        function previewImage(event) {
+            const reader = new FileReader();
+            reader.onload = function() {
+                const output = document.getElementById('image-preview');
+                const prompt = document.getElementById('upload-prompt');
+                output.src = reader.result;
+                output.style.display = 'block';
+                prompt.style.display = 'none';
+            }
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        // Fungsi Prediksi
+        async function predict() {
+            const imgElement = document.getElementById('image-preview');
+            if (!imgElement.src || imgElement.style.display === 'none') {
+                alert("Silakan upload foto terlebih dahulu!");
+                return;
+            }
+
+            document.getElementById('result-label').innerText = "Analyzing...";
+            
+            const prediction = await model.predict(imgElement);
+            
+            // Cari skor tertinggi
+            let highestProb = 0;
+            let bestClass = "";
+
+            for (let i = 0; i < maxPredictions; i++) {
+                if (prediction[i].probability > highestProb) {
+                    highestProb = prediction[i].probability;
+                    bestClass = prediction[i].className;
+                }
+            }
+
+            document.getElementById('result-label').innerText = "Age: " + bestClass;
+        }
+    </script>
+</body>
+</html>
